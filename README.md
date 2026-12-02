@@ -25,6 +25,22 @@ uvicorn app.main:app --reload   # start the API on http://127.0.0.1:8000
 
 Interactive API docs are available at http://127.0.0.1:8000/docs while the app is running.
 
+## Run it in Docker
+
+```bash
+docker build --build-arg APP_VERSION=local -t k8s-demo .
+docker run -p 8000:8000 k8s-demo
+```
+
+The image is based on `python:3.12-slim`, runs as a non-root user, and has a built-in health check on `/health`.
+
+## Continuous integration
+
+Every push to `main` and every pull request runs the [CI workflow](.github/workflows/ci.yml) on GitHub Actions:
+
+1. **Run tests:** installs dependencies and runs `pytest`.
+2. **Build and check container:** builds the Docker image tagged with the commit SHA, starts it, waits for `/health`, and checks that `/` reports the commit as its version.
+
 ## Tech
 
-Python · FastAPI · pytest
+Python · FastAPI · pytest · Docker · GitHub Actions
