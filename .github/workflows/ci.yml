@@ -23,6 +23,28 @@ jobs:
       - name: Run pytest
         run: pytest -v
 
+  terraform:
+    name: Check Terraform
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: terraform
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: "1.9.8"
+
+      - name: Check formatting
+        run: terraform fmt -check -diff -recursive
+
+      - name: Init (no backend, no cluster needed)
+        run: terraform init -backend=false
+
+      - name: Validate
+        run: terraform validate
+
   docker:
     name: Build and check container
     runs-on: ubuntu-latest

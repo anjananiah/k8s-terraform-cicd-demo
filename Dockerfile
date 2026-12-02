@@ -16,9 +16,10 @@ RUN pip install --no-cache-dir -r requirements.txt
 # Copy the application code
 COPY app/ ./app/
 
-# Run as a normal user, not root (security best practice)
-RUN useradd --create-home appuser
-USER appuser
+# Run as a normal user, not root (security best practice).
+# A fixed numeric ID lets Kubernetes verify the container is not root.
+RUN useradd --create-home --uid 1000 appuser
+USER 1000
 
 EXPOSE 8000
 

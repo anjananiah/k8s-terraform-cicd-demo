@@ -34,13 +34,32 @@ docker run -p 8000:8000 k8s-demo
 
 The image is based on `python:3.12-slim`, runs as a non-root user, and has a built-in health check on `/health`.
 
+## Kubernetes with Terraform
+
+The [`terraform/`](terraform) folder describes how the app runs on Kubernetes, as code:
+
+| Resource | What it does |
+|---|---|
+| Namespace `demo` | Keeps the app's resources together |
+| Deployment `k8s-demo` | Runs 2 replicas, with readiness and liveness probes on `/health`, CPU and memory requests/limits, and a hardened security context (non-root user 1000, no privilege escalation, all Linux capabilities dropped) |
+| Service `k8s-demo` | A stable ClusterIP address in front of the pods (port 80 → 8000) |
+
+Key settings are variables (`image`, `app_version`, `replicas`, `namespace`), so the same code works for any cluster. With a cluster in your kubeconfig:
+
+```bash
+cd terraform
+terraform init
+terraform apply -var="image=k8s-demo:local"
+```
+
 ## Continuous integration
 
 Every push to `main` and every pull request runs the [CI workflow](.github/workflows/ci.yml) on GitHub Actions:
 
 1. **Run tests:** installs dependencies and runs `pytest`.
-2. **Build and check container:** builds the Docker image tagged with the commit SHA, starts it, waits for `/health`, and checks that `/` reports the commit as its version.
+2. **Check Terraform:** `terraform fmt -check`, `terraform init` and `terraform validate`.
+3. **Build and check container:** builds the Docker image tagged with the commit SHA, starts it, waits for `/health`, and checks that `/` reports the commit as its version.
 
 ## Tech
 
-Python · FastAPI · pytest · Docker · GitHub Actions
+Python · FastAPI · pytest · Docker · Kubernetes · Terraform · GitHub Actions
